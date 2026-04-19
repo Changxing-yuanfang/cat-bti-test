@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="喵星人BTI性格测试 - 基于娱乐心理学的趣味猫格测试">
+    <title>🐱 喵星人BTI性格测试 | 测测你是什么猫</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* 隐私政策弹窗 */
+        .privacy-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+        }
+        
+        .privacy-content {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 90%;
+            width: 400px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: slideUp 0.3s ease;
+        }
+        
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .privacy-content h3 {
+            color: #5a67d8;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+        
+        .privacy-content p {
+            font-size: 14px;
+            color: #666;
+            margin: 15px 0;
+            line-height: 1.6;
+            text-align: left;
+        }
+        
+        .privacy-content button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 10px;
+            transition: transform 0.2s;
+        }
+        
+        .privacy-content button:hover {
+            transform: scale(1.05);
+        }
+        
+        /* 欢迎页样式 */
+        .welcome-screen {
+            text-align: center;
+            padding: 40px 20px;
+            background: rgba(255,255,255,0.95);
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            margin-top: 50px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .welcome-screen::before {
+            content: '🐾';
+            position: absolute;
+            font-size: 200px;
+            opacity: 0.1;
+            top: -50px;
+            right: -50px;
+            transform: rotate(-15deg);
+        }
+        
+        h1 {
+            font-size: 2.5em;
+            color: #5a67d8;
+            margin-bottom: 10px;
+            font-weight: 900;
+        }
+        
+        .subtitle {
+            font-size: 1.2em;
+            color: #718096;
+            margin-bottom: 30px;
+        }
+        
+        .cat-icons {
+            font-size: 3em;
+            margin: 20px 0;
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        .features {
+            margin: 30px 0;
+            color: #a0aec0;
+            font-size: 0.9em;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .start-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 20px 60px;
+            font-size: 1.3em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 700;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+        
+        .start-btn:hover {
+            transform: translateY(-3px) scale(1.05);
+        }
+        
+        /* 测试页样式 */
+        .quiz-screen {
+            display: none;
+            background: rgba(255,255,255,0.98);
+            border-radius: 30px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            min-height: 500px;
+            transition: opacity 0.3s;
+        }
+        
+        .progress-bar {
+            background: #e2e8f0;
+            height: 12px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s ease;
+            border-radius: 10px;
+        }
+        
+        .question-number {
+            color: #5a67d8;
+            font-weight: 700;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
+        
+        .question-text {
+            font-size: 1.4em;
+            color: #2d3748;
+            margin-bottom: 30px;
+            line-height: 1.6;
+            font-weight: 700;
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .option {
+            background: #f7fafc;
+            border: 3px solid #e2e8f0;
+            padding: 20px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1.1em;
+            color: #4a5568;
+            text-align: left;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .option:hover {
+            border-color: #667eea;
+            background: #edf2f7;
+            transform: translateX(10px);
+        }
+        
+        /* 结果页样式 */
+        .result-screen {
+            display: none;
+            background: rgba(255,255,255,0.98);
+            border-radius: 30px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            animation: slideIn 0.6s ease;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .svg-container {
+            width: 280px;
+            height: 280px;
+            margin: 0 auto 30px;
+            position: relative;
+            filter: drop-shadow(0 10px 30px rgba(0,0,0,0.2));
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .result-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 10px 30px;
+            border-radius: 30px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+        
+        .result-title {
+            font-size: 2.2em;
+            color: #2d3748;
+            margin-bottom: 10px;
+            font-weight: 900;
+        }
+        
+        .result-subtitle {
+            font-size: 1.2em;
+            color: #718096;
+            margin-bottom: 25px;
+            font-style: italic;
+        }
+        
+        .result-desc {
+            font-size: 1.1em;
+            color: #4a5568;
+            line-height: 1.8;
+            margin-bottom: 25px;
+            text-align: left;
+            background: #f7fafc;
+            padding: 25px;
+            border-radius: 20px;
+            border-left: 5px solid #667eea;
+        }
+        
+        .traits {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 25px 0;
+        }
+        
+        .trait {
+            background: #edf2f7;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 0.95em;
+            color: #4a5568;
+        }
+        
+        .trait strong {
+            color: #5a67d8;
+            display: block;
+            margin-bottom: 5px;
+        }
+        
+        /* 免责声明 */
+        .disclaimer {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            font-size: 12px;
+            color: #999;
+            text-align: center;
+            border-top: 2px solid #e9ecef;
+            line-height: 1.8;
+        }
+        
+        .disclaimer strong {
+            color: #666;
+            display: block;
+            margin-bottom: 5px;
+            font-size: 13px;
+        }
+        
+        .restart-btn {
+            background: #48bb78;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1em;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 700;
+            margin-top: 20px;
+        }
+        
+        .restart-btn:hover {
+            transform: scale(1.05);
+        }
+        
+        .share-text {
+            margin-top: 20px;
+            padding: 15px;
+            background: #edf2f7;
+            border-radius: 10px;
+            font-size: 0.9em;
+            color: #718096;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .share-text:hover {
+            background: #e2e8f0;
+            transform: translateY(-2px);
+        }
+        
+        @media (max-width: 600px) {
+            h1 { font-size: 1.8em; }
+            .question-text { font-size: 1.2em; }
+            .traits { grid-template-columns: 1fr; }
+            .svg-container { width: 200px; height: 200px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- 隐私政策弹窗 -->
+    <div id="privacyModal" class="privacy-modal" style="display: none;">
+        <div class="privacy-content">
+            <div style="font-size: 3em; margin-bottom: 10px;">🔒</div>
+            <h3>隐私保护与用户协议</h3>
+            <p>
+                <strong>1. 数据收集声明：</strong><br>
+                本测试为纯前端应用，所有答题数据仅在您的设备本地计算，我们不会收集、存储或传输您的任何个人信息至服务器。<br><br>
+                
+                <strong>2. 测试性质声明：</strong><br>
+                本测试基于娱乐心理学设计，结果仅供娱乐参考，不构成专业心理诊断、职业建议或医疗建议。<br><br>
+                
+                <strong>3. 版权说明：</strong><br>
+                测试结果及页面设计版权归本平台所有，未经授权禁止商用或二次开发。
+            </p>
+            <button onclick="acceptPrivacy()">我已阅读并同意</button>
+            <small>点击同意即表示您接受上述条款</small>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- 欢迎页面 -->
+        <div class="welcome-screen" id="welcome">
+            <div class="cat-icons">🐱 🐈 🐾</div>
+            <h1>喵星人 BTI 性格测试</h1>
+            <p class="subtitle">基于猫学、玄学、量子力学和罐头经济学<br>科学严谨地测出你的"猫魂"</p>
+            <div class="features">
+                <span>🎯 20道灵魂拷问</span>
+                <span>🎨 20种猫格类型</span>
+                <span>🐾 测测你的猫魂</span>
+            </div>
+            <button class="start-btn" onclick="startQuiz()">开始测试 →</button>
+            <p style="margin-top: 20px; font-size: 0.8em; color: #cbd5e0;">已有 114,514 只猫参与了测试</p>
+        </div>
+        
+        <!-- 测试页面 -->
+        <div class="quiz-screen" id="quiz">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress"></div>
+            </div>
+            <div class="question-number" id="qNumber">问题 1/20</div>
+            <div class="question-text" id="qText">加载中...</div>
+            <div class="options" id="options"></div>
+        </div>
+        
+        <!-- 结果页面 -->
+        <div class="result-screen" id="result">
+            <div class="svg-container" id="svgContainer"></div>
+            
+            <div class="result-badge" id="typeBadge">TYPE</div>
+            <h2 class="result-title" id="typeName">猫咪类型</h2>
+            <p class="result-subtitle" id="typeSubtitle">副标题</p>
+            
+            <div class="result-desc" id="typeDesc">描述内容...</div>
+            
+            <div class="traits" id="traits"></div>
+            
+            <div style="background: #fef3c7; padding: 20px; border-radius: 15px; margin: 20px 0; text-align: left;">
+                <strong style="color: #d97706; display: block; margin-bottom: 10px;">💡 给主人的建议：</strong>
+                <p id="advice" style="color: #92400e; line-height: 1.6;"></p>
+            </div>
+            
+            <button class="restart-btn" onclick="restart()">再测一次 🔄</button>
+            
+            <div class="share-text" onclick="copyResult()">
+                📋 点击复制测试结果，分享给铲屎官朋友们！
+            </div>
+            
+            <div class="disclaimer">
+                <strong>免责声明</strong>
+                本测试仅供娱乐参考，结果基于趣味心理学算法生成，不构成专业心理诊断或建议。<br>
+                测试数据仅在本地处理，我们不会收集您的个人信息。<br>
+                页面设计版权归本平台所有，未经授权禁止商用。
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 检查隐私政策
+        window.onload = function() {
+            if (!localStorage.getItem('privacyAccepted')) {
+                document.getElementById('privacyModal').style.display = 'flex';
+            }
+        };
+        
+        function acceptPrivacy() {
+            localStorage.setItem('privacyAccepted', 'true');
+            document.getElementById('privacyModal').style.display = 'none';
+        }
+        
+        // 低多边形SVG图标库（17种）
+        const svgIcons = {
+            "EHTO": `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="ceoGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#FF9500"/><stop offset="100%" style="stop-color:#FFD700"/></linearGradient></defs><polygon points="100,20 180,60 160,140" fill="#FFB347" opacity="0.3"/><polygon points="100,20 20,60 40,140" fill="#FF8C00" opacity="0.3"/><polygon points="20,60 40,140 100,180" fill="#FFA500" opacity="0.4"/><polygon points="180,60 160,140 100,180" fill="#FF7F00" opacity="0.4"/><polygon points="100,40 70,80 130,80" fill="url(#ceoGrad)"/><polygon points="70,80 60,100 80,100" fill="#FFD700"/><polygon points="130,80 140,100 120,100" fill="#FFD700"/><polygon points="60,100 100,90 140,100 140,150 100,160 60,150" fill="#FF9500"/><polygon points="60,100 80,80 90,100" fill="#FF8C00"/><polygon points="140,100 120,80 110,100" fill="#FF8C00"/><polygon points="75,115 85,110 85,120" fill="#000"/><polygon points="125,115 115,110 115,120" fill="#000"/><polygon points="100,140 90,170 100,180 110,170" fill="#DC143C"/></svg>`,
+            
+            "EHTP": `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><polygon points="100,20 140,40 160,80" fill="#FF4500" opacity="0.3"/><polygon points="100,20 60,40 40,80" fill="#FF6347" opacity="0.3"/><polygon points="40,80 20,120 60,140" fill="#FF8C00" opacity="0.4"/><polygon points="160,80 180,120 140,140" fill="#FF4500" opacity="0.4"/><polygon points="60,140 100,180 140,140" fill="#FF0000" opacity="0.3"/><polygon points="150,60 170,50 175,70 165,80" fill="#8B4513"/><polygon points="155,75 165,80 160,120 150,115" fill="#A0522D"/><polygon points="50,90 100,75 150,90 145,150 100,165 55,150" fill="#FF6B35"/><polygon points="50,90 65,65 80,85" fill="#FF4500"/><polygon points="150,90 135,65 120,85" fill="#FF4500"/><polygon points="70,110 75,105 78,115 82,108" fill="#FFFF00"/><polygon points="130,110 125,105 122,115 118,108" fill="#FFFF00"/></svg>`,
+            
+            "EHFO": `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><polygon points="100,40 130,20 160,40 160,80 100,140 40,80 40,40 70,20" fill="#FFB6C1" opacity="0.3"/><polygon points="100,140 60,100 40,120 80,160 120,160 160,120 140,100" fill="#FFC0CB" opacity="0.4"/><polygon points="100,50 80,40 80,60" fill="#FF69B4"/><polygon points="100,50 120,40 120,60" fill="#FF69B4"/><polygon points="60,80 100,70 140,80 135,140 100,150 65,140" fill="url(#loveGrad)"/><polygon points="60,80 75,60 85,75" fill="#FFB6C1"/><polygon points="140,80 125,60 115,75" fill="#87CEEB"/><polygon points="75,105 80,100 85,105 80,115" fill="#FF1493"/><polygon points="125,105 120,100 115,105 120,115" fill="#FF1493"/></svg>`,
+            
+            "EHFP": `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><polygon points="100,10 120,50 160,30 140,70 180,90 140,110" fill="#FF1744" opacity="0.2"/><polygon points="100,10 80,50 40,30 60,70 20,90 60,110" fill="#9C27B0" opacity="0.2"/><polygon points="100,35 60,55 70,75 130,75 140,55" fill="#4B0082"/><polygon points="100,35 100,55 110,50" fill="#FFD700"/><polygon points="85,60 95,65 90,75 80,70" fill="#FFF"/><polygon points="115,60 105,65 110,75 120,70" fill="#FFF"/><polygon points="55,80 100,70 145,80 140,145 100,155 60,145" fill="#FF1744"/><polygon points="55,80 70,60 85,75" fill="#FF1744"/><polygon points="145,80 130,60 115,75" fill="#9C27B0"/><polygon points="60,100 85,95 85,115 60,110" fill="#000"/><polygon points="115,105 125,100 125,115 115,110" fill="#000"/></svg>`,
+            
+            "EDTO": `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><polygon points="40,40 100,60 160,40 160,160 100,140 40,160" fill="#F4A460" opacity="0.3"/><polygon points="40,40 100,20 160,40" fill="#D2691E" opacity="0.2"/><polygon points="60,90 85,85 85,105 60,100" fill="none" stroke="#2F4F4F" stroke-width="3"/><polygon points="115,85 140,90 140,100 115,105" fill="none" stroke="#2F4F4F" stroke-width="3"/><polygon points="85,95 115,95" stroke="#2F4F4F" stroke-width="2"/><polygon points="50,70 100,60 150,70 145,140 100,150 55,140" fill="#FF8C00"/><polygon points="50,70 65,50 80,65" fill="#FF8C00"/><polygon points="150,70 135,50 120,65" fill="#008B8B"/><polygon points="72,95 78,92 78,100" fill="#000"/><polygon points="128,95 122,92 122,100" fill="#000"/><polygon points="60,160 100,150 140,160 140,170 100,180 60,170" fill="#8B4513"/></svg>`,
+            
+            "EDTP": `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><polygon points="100,20 140,40 160,90 140,140 100,160 60,140 40,90 60,40" fill="#191970" opacity="0.2"/><polygon points="30,30 35,25 40,30 35,35" fill="#FFD700"/><polygon points="170,50 175,45 180,50 175,55" fill="#FFD700"/><polygon points="150,150 155,145 160,150 155,155" fill="#FFF"/><polygon points="60,70 100,50 140,70 140,130 100,150 60,130" fill="#C0C0C0" opacity="0.6"/><polygon points="60,70 100,50 140,70" fill="#E0E0E0" opacity="0.8"/><polygon points="70,80 100,75 130,80 125,125 100,130 75,125" fill="#C0C0C0"/><polygon points="70,80 80,70 90,78" fill="#A9A9A9"/><polygon points="130,80 120,70 110,78" fill="#A9A9A9"/><polygon points="85,95 90,92 90,100" fill="#00FFFF"/><polygon points="115,95 110,92 110,100" fill="#00FFFF"/><polygon points="150,120 170,100 170,140" fill="#FF4500"/><polygon points="150,120 160,130 150,140" fill="#FFD700"/></svg>`,
+            
+            "EDFO": `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><polygon points="100,30 130,50 140,90 130,130 100,150 70,130 60,90 70,50" fill="#FFFACD" opacity="0.4"/><polygon points="70,60 100,30 130,60 120,80 80,80" fill="#FFF"/><polygon points="80,80 120,80 120,90 80,90" fill="#F0F0F0"/><polygon points="55,90 100,80 145,90 140,145 100,155 60,145" fill="#FFD700"/><polygon points="55,90 70,70 85,85" fill="#FFD700"/><polygon points="145,90 130,70 115,85" fill="#FFF"/><polygon points="80,110 90,105 90,115" fill="#228B22"/><polygon points="120,110 110,105 110,115" fill="#228B22"/><polygon points="160,120 170,115 170,125 180,125 180,135 170,135 170,145 160,145 160,135 150,135 150,125 160,125" fill="#DC143C"/></svg>`,
+            
+            "EDFP": `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><polygon points="100,30 130,40 150,70 150,110 130,140 100,150 70,140 50,110 50,70 70,40" fill="#4B0082" opacity="0.2"/><polygon points="100,50 120,60 130,85 120,110 100,120 80,110 70,85 80,60" fill="#663399" opacity="0.3"/><polygon points="100,25 130,70 70,70" fill="#4B0082"/><polygon points="70,70 130,70 135,80 65,80" fill="#FFD700"/><polygon points="160,40 170,30 170,50 160,60 150,50" fill="#FFD700"/><polygon points="55,85 100,75 145,85 140,145 100,155 60,145" fill="#9C27B0"/><polygon points="55,85 70,65 85,80" fill="#9C27B0"/><polygon points="145,85 130,65 115,80" fill="#FFD700"/><polygon points="80,110 90,105 95,115 85,120" fill="#00FF00"/><polygon points="120,110 110,105 105,115 115,120" fill="#00FF00"/><polygon points="150,100 155,95 160,160 155,165 150,160" fill="#8B4513"/><polygon points="145,100 160,100 155,90" fill="#FFD700"/></svg>`,
+            
+            "IHTO": `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><polygon points="100,20 160,50 160,150 100,180 40,150 40,50" fill="#000080" opacity="0.2"/><polygon points="60,60 100,80 140,60 140,140 100,160 60,140" fill="#2F4F4F"/><polygon points="60,60 80,100 60,140" fill="#1C1C1C"/><polygon points="140,60 120,100 140,140" fill="#1C1C1C"/><polygon points="100,40 150,60 130,80 70,80 50,60" fill="#000"/><polygon points="70,85 100,80 130,85 125,135 100,145 75,135" fill="#191970"/><polygon points="70,85 80,75 90,83" fill="#191970"/><polygon points="130,85 120,75 110,83" fill="#191970"/><polygon points="85,105 95,100 95,110" fill="#FFD700"/><polygon points="115,105 105,100 105,110" fill="#FFD700"/><polygon points="140,120 155,105 165,115 150,130" fill="none" stroke="#C0C0C0" stroke-width="3"/><polygon points="135,125 145,135 140,140 130,130" fill="#8B4513"/></svg>`,
+            
+            "IHTP": `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><polygon points="50,150 80,120 110,150 140,120 170,150" fill="#D3D3D3" opacity="0.3"/><polygon points="30,100 60,80 90,100" fill="#A9A9A9" opacity="0.2"/><polygon points="60,80 100,70 140,80 140,120 100,130 60,120" fill="#696969"/><polygon points="60,80 75,65 90,75" fill="#2F2F2F"/><polygon points="140,80 125,65 110,75" fill="#2F2F2F"/><polygon points="75,95 85,90 85,105 75,100" fill="#FFF"/><polygon points="125,95 115,90 115,105 125,100" fill="#FFF"/><polygon points="78,98 82,96 82,102 78,100" fill="#FF0000"/><polygon points="122,98 118,96 118,102 122,100" fill="#FF0000"/><polygon points="160,60 165,50 170,60 180,65 170,70 165,80 160,70 150,65" fill="#C0C0C0"/><polygon points="80,150 120,150 140,170 60,170" fill="#000" opacity="0.3"/></svg>`,
+            
+            "IHFO": `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><polygon points="100,30 140,50 140,110 100,140 60,110 60,50" fill="#4682B4" opacity="0.3"/><polygon points="100,50 120,60 120,100 100,120 80,100 80,60" fill="#B0C4DE" opacity="0.5"/><polygon points="60,70 100,50 140,70 140,100 100,110 60,100" fill="#C0C0C0"/><polygon points="60,70 75,55 90,68" fill="#C0C0C0"/><polygon points="140,70 125,55 110,68" fill="#A9A9A9"/><polygon points="50,110 100,100 150,110 150,150 100,160 50,150" fill="#708090"/><polygon points="50,110 100,130 150,110" fill="#778899"/><polygon points="160,80 165,75 165,140 160,145 155,140 155,75" fill="#C0C0C0"/><polygon points="150,100 170,100 175,105 150,110" fill="#FFD700"/><polygon points="85,90 95,85 95,95" fill="#4169E1"/><polygon points="115,90 105,85 105,95" fill="#4169E1"/></svg>`,
+            
+            "IHFP": `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><polygon points="100,40 150,60 160,120 100,160 40,120 50,60" fill="#F0E68C" opacity="0.3"/><polygon points="60,80 80,70 90,90 70,100" fill="#FF69B4" opacity="0.6"/><polygon points="140,80 120,70 110,90 130,100" fill="#32CD32" opacity="0.6"/><polygon points="100,120 120,110 130,130 100,140 70,130 80,110" fill="#1E90FF" opacity="0.6"/><polygon points="60,55 100,35 140,55 130,75 70,75" fill="#2F4F4F"/><polygon points="55,80 100,70 145,80 140,145 100,155 60,145" fill="url(#artGrad)"/><polygon points="55,80 70,60 85,75" fill="#FF69B4"/><polygon points="145,80 130,60 115,75" fill="#1E90FF"/><polygon points="80,110 90,105 95,115" fill="#32CD32"/><polygon points="120,110 110,105 105,115" fill="#FF1493"/><polygon points="150,130 170,110 175,115 155,135" fill="#8B4513"/><polygon points="155,135 160,140 165,135" fill="#FFD700"/></svg>`,
+            
+            "IDTO": `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><polygon points="100,140 130,150 140,170 100,180 60,170 70,150" fill="#FFB6C1" opacity="0.5"/><polygon points="70,150 100,140 100,160" fill="#FF69B4" opacity="0.3"/><polygon points="130,150 100,140 100,160" fill="#FF1493" opacity="0.3"/><polygon points="100,20 120,30 130,50 120,70 100,80 80,70 70,50 80,30" fill="#FFD700" opacity="0.3"/><polygon points="60,75 100,65 140,75 135,135 100,145 65,135" fill="#FF8C00"/><polygon points="60,75 75,60 90,72" fill="#FF8C00"/><polygon points="140,75 125,60 110,72" fill="#FF6347"/><polygon points="80,100 90,98 85,102" fill="none" stroke="#8B4513" stroke-width="2"/><polygon points="120,100 110,98 115,102" fill="none" stroke="#8B4513" stroke-width="2"/><polygon points="50,150 60,140 70,150 60,160" fill="#8B4513"/><polygon points="70,150 80,140 90,150 80,160" fill="#D2691E"/><polygon points="130,150 140,140 150,150 140,160" fill="#8B4513"/></svg>`,
+            
+            "IDTP": `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><polygon points="50,50 70,40 90,50 70,60" fill="#00FFFF" opacity="0.3"/><polygon points="130,40 150,50 130,60 110,50" fill="#FF00FF" opacity="0.3"/><polygon points="40,100 60,90 80,100 60,110" fill="#00CED1" opacity="0.3"/><polygon points="140,90 160,100 140,110 120,100" fill="#DA70D6" opacity="0.3"/><polygon points="60,80 100,70 140,80 135,140 100,150 65,140" fill="#00FFFF" opacity="0.6"/><polygon points="60,80 80,90 70,110" fill="#00FFFF" opacity="0.4"/><polygon points="140,80 120,90 130,110" fill="#FF00FF" opacity="0.4"/><polygon points="80,105 90,100 90,115" fill="#00FFFF"/><polygon points="120,105 110,100 110,115" fill="#FF00FF"/><polygon points="30,160 40,150 50,160 40,170" fill="#00FF00" opacity="0.5"/><polygon points="160,150 170,140 180,150 170,160" fill="#FF1493" opacity="0.5"/><polygon points="100,170 110,160 120,170 110,180" fill="#FFD700" opacity="0.5"/></svg>`,
+            
+            "IDFO": `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><polygon points="100,40 160,120 40,120" fill="#F4A460" opacity="0.3"/><polygon points="100,60 140,120 60,120" fill="#D2691E" opacity="0.2"/><polygon points="40,70 100,40 160,70 160,100 100,90 40,100" fill="#FFD700"/><polygon points="100,40 100,90 85,65" fill="#FFA500"/><polygon points="40,70 60,85 40,100" fill="#40E0D0"/><polygon points="160,70 140,85 160,100" fill="#40E0D0"/><polygon points="50,90 100,80 150,90 145,150 100,160 55,150" fill="#FFD700"/><polygon points="160,130 170,120 170,170 160,175 150,170 150,120" fill="#FFD700"/><polygon points="155,120 175,120 165,110" fill="#40E0D0"/><polygon points="80,115 90,110 90,125 80,120" fill="#000"/><polygon points="120,115 110,110 110,125 120,120" fill="#000"/><polygon points="82,118 88,116 88,122" fill="#40E0D0"/><polygon points="118,118 112,116 112,122" fill="#40E0D0"/></svg>`,
+            
+            "IDFP": `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><polygon points="60,140 100,120 140,140 140,170 100,180 60,170" fill="#F5F5DC" opacity="0.5"/><polygon points="80,150 120,150 110,170 90,170" fill="#D2691E" opacity="0.3"/><polygon points="150,80 170,60 180,80 170,100" fill="#FFB6C1" opacity="0.4"/><polygon points="150,80 170,90 170,140" fill="#C71585" opacity="0.2"/><polygon points="50,100 100,80 150,100 160,160 100,170 40,160" fill="#FFB6C1"/><polygon points="50,100 70,130 40,160" fill="#FFB6C1"/><polygon points="150,100 130,130 160,160" fill="#98FB98"/><polygon points="70,90 100,85 130,90 125,120 100,125 75,120" fill="#FFF0F5"/><polygon points="70,90 80,80 90,88" fill="#FFB6C1"/><polygon points="130,90 120,80 110,88" fill="#98FB98"/><polygon points="85,105 90,102 90,110" fill="#4B0082"/><polygon points="115,105 110,102 110,110" fill="#4B0082"/><polygon points="40,140 60,135 60,155 40,150" fill="#FFF" stroke="#FFB6C1" stroke-width="2"/><polygon points="60,145 65,142 65,148 60,145" fill="none" stroke="#FFB6C1" stroke-width="2"/></svg>`,
+            
+            "PURE": `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><polygon points="100,10 120,30 140,25 160,50 180,60 170,90 180,120 160,140 140,160 120,170 100,180 80,170 60,160 40,140 20,120 30,90 20,60 40,50 60,25 80,30" fill="#FF0000" opacity="0.3"/><polygon points="100,30 115,45 130,40 145,60 160,70 155,90 160,110 145,130 130,140 115,155 100,160 85,155 70,140 55,130 40,110 45,90 40,70 55,60 70,40 85,45" fill="#FFF" opacity="0.5"/><polygon points="40,80 20,60 30,90 20,120 40,100" fill="#E0E0E0"/><polygon points="160,80 180,60 170,90 180,120 160,100" fill="#E0E0E0"/><polygon points="60,90 100,80 140,90 135,140 100,150 65,140" fill="#FFD700"/><polygon points="60,90 75,75 90,85" fill="#FF69B4"/><polygon points="140,90 125,75 110,85" fill="#00CED1"/><polygon points="85,115 90,110 95,115 90,120" fill="#FFD700"/><polygon points="115,115 110,110 105,115 110,120" fill="#FFD700"/><polygon points="100,50 105,60 100,70 95,60" fill="#FFD700"/></svg>`
+        };
+
+        let currentQ = 0;
+        let scores = { E: 0, I: 0, H: 0, D: 0, T: 0, A: 0, O: 0, P: 0 };
+
+        const questions = [
+            { q: "清晨6点，你决定叫醒熟睡的主人。你的策略是？", options: [{ text: "在脸上疯狂蹦迪，这是晨间有氧运动", scores: { E: 3, H: 2 } }, { text: "温柔踩奶+呼噜攻击，用爱意融化", scores: { E: 2, A: 3 } }, { text: "打碎桌上的玻璃杯，制造'意外'", scores: { E: 3, T: 2, H: 3 } }, { text: "不叫醒，自己开柜找罐头，自力更生", scores: { T: 3, H: 2 } }, { text: "静静蹲在床头凝视，直到对方做噩梦醒来", scores: { E: 1, D: 3 } }] },
+            { q: "面对一个空纸箱，你的第一反应是？", options: [{ text: "必须挤进去，不管尺寸合不合适（液猫原理）", scores: { P: 3, O: 0 } }, { text: "先绕三圈嗅嗅，检查是否有虫洞通往异世界", scores: { N: 3, P: 1 } }, { text: "把箱子撕碎，纸屑艺术才是真谛", scores: { P: 3, H: 3 } }, { text: "纸箱只是幻觉，真正的家在平行宇宙", scores: { D: 3, N: 3 } }, { text: "在箱子上方精准跳跃，但不进去，保持神秘", scores: { P: 2, O: 2 } }] },
+            { q: "你的尾巴突然攻击了你，你会？", options: [{ text: "疯狂转圈追逐，誓要抓住这个叛徒", scores: { H: 3, P: 3 } }, { text: "冷静分析尾巴的运动轨迹（假装是猎物）", scores: { O: 2 } }, { text: "无视，尾巴是独立生命体，有权攻击", scores: { N: 3, D: 3 } }, { text: "生气地咬尾巴，让它知道谁是老大", scores: { T: 3, H: 2 } }, { text: "被吓到起飞，然后假装什么都没发生", scores: { A: 3 } }] },
+            { q: "半夜三点，你为什么在跑酷？", options: [{ text: "检测到恶灵存在，我在驱逐不干净的东西", scores: { N: 3, D: 3 } }, { text: "是时候进行无氧间歇训练了", scores: { O: 3, H: 2 } }, { text: "地板烫脚，我在测试不同区域的温度", scores: { P: 2 } }, { text: "我在参加跨次元的猫界奥运会", scores: { N: 3, D: 2, P: 3 } }, { text: "单纯因为我能，这是赋权的体现", scores: { E: 3, P: 3, T: 2 } }] },
+            { q: "看到 cucumber（黄瓜）突然出现，你会？", options: [{ text: "原地弹射起飞，这是蛇的远亲！", scores: { S: 3, A: 3 } }, { text: "淡定嗅闻，然后用屁股坐上去", scores: { T: 2, P: 2 } }, { text: "认为这是绿色补给包，尝试吃掉", scores: { T: 3, H: 2 } }, { text: "与黄瓜进行长时间的眼神对峙", scores: { D: 3 } }, { text: "把黄瓜推下桌子，完成重力实验", scores: { T: 2, H: 3, P: 3 } }] },
+            { q: "选择你的理想狩猎/生活地点：", options: [{ text: "键盘上 - 特别是主人正在打字的时候", scores: { E: 3, P: 2 } }, { text: "阳光晒到的地板正中央，黄金地段", scores: { O: 3, P: 0 } }, { text: "衣柜深处，黑暗荣耀", scores: { I: 3, D: 2 } }, { text: "洗手盆，这是我观察人类的实验室", scores: { D: 2 } }, { text: "高处书架，统治领地的制高点", scores: { O: 2, H: 2, T: 2 } }] },
+            { q: "当激光红点出现时，你的哲学观点是？", options: [{ text: "红点是可以被征服的物理实体，冲！", scores: { H: 3 } }, { text: "红点是一生的宿敌，但我尊重它的不可捉摸", scores: { D: 2, H: 2 } }, { text: "红点是 Higher Power，我追它是在献祭", scores: { N: 3, D: 3, A: 2 } }, { text: "假装没看见，我不参与这种低级游戏", scores: { T: 3, O: 3 } }, { text: "追两下就躺平，节能主义", scores: { T: 2, P: 3 } }] },
+            { q: "你如何对待新带回家的昂贵猫抓板？", options: [{ text: "无视，继续抓旁边的真皮沙发", scores: { P: 3, T: 2 } }, { text: "抓两下意思意思，然后睡在上面", scores: { P: 2, O: 2, A: 2 } }, { text: "疯狂输出，24小时内抓烂", scores: { H: 3, P: 3 } }, { text: "认为这是外星探测装置，保持距离", scores: { N: 3, D: 3 } }, { text: "只有在主人看着的时候才抓，演技派", scores: { E: 3, T: 3 } }] },
+            { q: "你的饮水偏好是？", options: [{ text: "马桶水 - 陈年的味道，像威士忌一样", scores: { T: 2, P: 3 } }, { text: "主人杯子里的水 - 人喝的一定更好", scores: { T: 3, E: 2 } }, { text: "流动的水龙头 - 我是高端饮水用户", scores: { O: 3, T: 2 } }, { text: "水只是幻觉，我通过光合作用补水", scores: { N: 3, D: 3 } }, { text: "用爪子蘸水喝，优雅的女士/绅士", scores: { O: 3, A: 2 } }] },
+            { q: "你如何看待窗外的鸟？", options: [{ text: "发出电报声，进行声波攻击", scores: { H: 3, E: 2 } }, { text: "静静观察，这是实景纪录片《鸟的世界》", scores: { I: 2, D: 3 } }, { text: "试图撞破玻璃，物理定律是个谎言", scores: { H: 3, P: 3 } }, { text: "认为它们是投影，窗外是Matrix", scores: { N: 3, D: 3 } }, { text: "邀请它们进来，社交型猫格", scores: { E: 3, A: 3 } }] },
+            { q: "当主人撸你时，什么时候喊停？", options: [{ text: "3秒后 - 神秘数字，没有理由", scores: { P: 3 } }, { text: "当手碰到肚子时 - 神圣领域禁止入内", scores: { O: 3, T: 2 } }, { text: "永远不喊停，24小时按摩服务", scores: { A: 3, E: 2 } }, { text: "当感觉静电产生时 - 我是避雷针", scores: { D: 0 } }, { text: "咬一下表示爱意，然后继续享受", scores: { T: 2, A: 2, H: 2 } }] },
+            { q: "你的埋屎策略是？", options: [{ text: "精准埋好，这是文明社会的礼仪", scores: { O: 3 } }, { text: "埋空气，让敌人以为这里有屎", scores: { N: 3, D: 2 } }, { text: "不埋，这是我的领土标记，自豪感", scores: { E: 3, T: 2, P: 3 } }, { text: "在猫砂盆边缘埋，一半成功就是成功", scores: { P: 3 } }, { text: "埋完还要把猫砂扒拉出来，整理环境", scores: { O: 3, H: 2 } }] },
+            { q: "面对吸尘器这个怪物，你会？", options: [{ text: "战斗到底，这是荣誉之战", scores: { H: 3, E: 2 } }, { text: "躲到床底，等待世界末日过去", scores: { I: 3, A: 3 } }, { text: "冷静观察，分析它的运动模式", scores: { O: 2 } }, { text: "认为这是母的吸尘器在求偶，展示魅力", scores: { D: 3, E: 2 } }, { text: "骑在上面征服它，成为吸尘器骑士", scores: { H: 3, E: 3, P: 3 } }] },
+            { q: "你如何处理吐毛球这件艺术行为？", options: [{ text: "特意走到地毯上吐，这是红毯时刻", scores: { T: 2 } }, { text: "半夜在主人枕边吐，分享生命体验", scores: { E: 3, P: 3 } }, { text: "憋着不吐，直到找到完美的隐藏地点", scores: { O: 3, I: 2 } }, { text: "认为这是灵魂出窍的过程，神圣仪式", scores: { N: 3, D: 3 } }, { text: "吃回去，循环经济，环保猫", scores: { T: 3, P: 3 } }] },
+            { q: "当你' accidental '把东西推下桌子时，内心OS是？", options: [{ text: "重力测试第47次，为科学献身", scores: { T: 2 } }, { text: "物体只是回到了它该在的维度", scores: { N: 3, D: 3 } }, { text: "我在帮主人训练反应速度，是健身教练", scores: { E: 3, T: 2 } }, { text: "因为无聊，看东西掉落很有趣", scores: { P: 3, H: 2 } }, { text: "这不是我干的，是鬼魂，我是目击者", scores: { D: 2, A: 3 } }] },
+            { q: "选择你的超能力（如果猫有超能力）：", options: [{ text: "开门 - 打开所有关着的门，自由意志", scores: { H: 2, T: 2 } }, { text: "隐身 - 在需要时出现，不需要时消失", scores: { I: 3, D: 2 } }, { text: "念力 - 用意念控制罐头打开", scores: { N: 3, D: 3, T: 3 } }, { text: "分身 - 同时睡在5个不同的阳光点", scores: { P: 3 } }, { text: "时间倒流 - 回到刚吃过罐头的时刻", scores: { T: 3, P: 2 } }] },
+            { q: "主人给你买了新衣服/项圈，你的态度是？", options: [{ text: "当场瘫痪，失去行走能力", scores: { A: 3 } }, { text: "假装接受，然后藏在沙发底", scores: { I: 2, P: 3 } }, { text: "自信展示，我是超模猫", scores: { E: 3, O: 2 } }, { text: "认为这是束缚灵魂的装置，绝食抗议", scores: { N: 3, D: 3 } }, { text: "吃掉它，增加膳食纤维", scores: { T: 3, H: 3, P: 3 } }] },
+            { q: "你如何定义' 5分钟后吃饭'这个概念？", options: [{ text: "5分钟是永恒的，现在必须吃", scores: { P: 3, T: 3 } }, { text: "精准等待300秒，我是计时专家", scores: { O: 3, T: 2 } }, { text: "时间是人类幻觉，我已在吃了", scores: { N: 3, D: 3 } }, { text: "在这5分钟内制造100次提醒", scores: { E: 3, T: 3 } }, { text: "5分钟后忘记自己饿了", scores: { D: 2, P: 3 } }] },
+            { q: "你发现主人背着摸了别的猫，你会？", options: [{ text: "冷战三天，冷战是最高级别的愤怒", scores: { I: 3, O: 3 } }, { text: "当场蹭100次，用气味覆盖背叛", scores: { E: 3, T: 2 } }, { text: "离家出走（走到门口回来），戏剧化", scores: { E: 3, A: 3, P: 3 } }, { text: "分析：这是替身猫，主人被绑架了", scores: { N: 3, D: 3 } }, { text: "无所谓，我也在外有三只狗", scores: { T: 3, P: 3, E: 2 } }] },
+            { q: "如果猫生是一部电影，你的类型是？", options: [{ text: "动作片 - 《速度与激情：激光点》", scores: { H: 3, E: 2 } }, { text: "悬疑片 - 《消失的罐头与真空的秘密》", scores: { N: 3, D: 3, I: 2 } }, { text: "爱情片 - 《我和我的铲屎官，跨越物种》", scores: { A: 3, E: 2 } }, { text: "科幻片 - 《第九区：平行宇宙的猫砂盆》", scores: { N: 3, D: 3, I: 2 } }, { text: "纪录片 - 《一只猫如何统治人类24小时》", scores: { O: 3, T: 2, E: 2 } }] }
+        ];
+
+        const catTypes = {
+            "EHTO": { name: "橘猫CEO", subtitle: "永远饥饿，永远热泪盈眶", desc: "你是天生的领导者，拥有橘猫般的商业头脑（和食量）。你相信世界是一个巨大的自动喂食器，而你负责按按钮。你的外向性格让你成为聚会焦点，猎手本能让你能抓住每一个飞过的虫子（和机会）。规律的生活方式让你每天准时在6点叫醒团队（主人）开早会。", traits: ["领导力强", "食欲旺盛", "准时", "社交蝴蝶"], advice: "记得给主人留点私人空间，不是所有时间都是'你'的时间。" },
+            "EHTP": { name: "拆迁办主任", subtitle: "混乱善良，手贱晚期", desc: "你是物理世界的毁灭者，也是快乐的传播者。你的爪子是考古工具，专门挖掘沙发深处的历史。作为一只外向的猎手，你把每个家具都当成猎物，用随机的方式（P）表达对世界的热爱。零食驱动（T）让你愿意为了冻干做任何事。", traits: ["破坏王", "即兴发挥", "外向", "食物导向"], advice: "考虑买份宠物保险给主人，主要是给家具买的。" },
+            "EHFO": { name: "布偶狗", subtitle: "用爱心发电的专业陪玩", desc: "你打破了'猫冷漠'的刻板印象。作为外向的情感型猎手，你像狗一样忠诚（但比狗聪明）。你会为了爱而狩猎——比如抓住玩具老鼠献给主人。你的生活井井有条，每天定点求抱抱，定点撒娇，定点营业。", traits: ["狗系猫格", "情感丰富", "规律作息", "外向"], advice: "你值得被24小时关注，如果主人做不到，那是他的损失。" },
+            "EHFP": { name: "社交悍匪", subtitle: "用爱发电的混乱制造机", desc: "你是猫界的ENFP，行走的梗图制造机。你会随机扑向 passerby 的脚踝表达爱意，然后在下一秒忘记为什么这么做。情感丰富但注意力只有3秒，你是派对的生命，也是派对的终结者（因为你会打翻所有饮料）。", traits: ["社牛", "三分钟热度", "情感驱动", "随机性"], advice: "学会'延迟满足'，不是所有爱都需要立即表达。" },
+            "EDTO": { name: "哲学橘", subtitle: "在思考下一顿饭中顿悟人生", desc: "你是一个矛盾的奇迹：既外向又爱做梦，既为了零食又生活规律。你会在固定时间（O）做白日梦（D），然后向固定的人（E）讨固定的零食（T）。你是'薛定谔的猫'的现实版。", traits: ["矛盾美学", "白日梦", "守时", "务实"], advice: "有时候，睁开眼睛看看真实的罐头更好。" },
+            "EDTP": { name: "闪电猫", subtitle: "0.5倍速思考，2倍速行动", desc: "你是随机的，你是神秘的，你是...刚刚发生了什么？作为外向的梦想家，你经常盯着墙壁看10分钟然后突然冲刺。零食驱动让你会为了食物做任何事，但你的方式总是出人意料。你可能在半夜3点决定那是早餐时间。", traits: ["神经质", "突发奇想", "外向", "创意十足"], advice: "地球的时间流速和你的不同，试着同步一下。" },
+            "EDFO": { name: "治疗猫", subtitle: "有执照的情感治疗师", desc: "你是经过认证的情感支持动物（自封的）。你感应到悲伤的人会立即贴上去，用呼噜声进行声波治疗。你生活规律，准时在每晚8点提供'膝盖暖宝宝'服务。你的梦想家特质让你知道主人什么时候心情不好（读心术）。", traits: ["共情力强", "治愈系", "规律", "直觉敏锐"], advice: "别太累着自己，你也需要被照顾。" },
+            "EDFP": { name: "魔法猫", subtitle: "从异次元来的访客", desc: "你不是普通的猫，你是从古灵阁逃出来的神奇生物。你的外向让你和影子玩耍，你的梦想家特质让你看到其他维度，你的情感丰富让你爱上不存在的东西，你的随性让你可能突然决定今天是'不 gravity 日'。", traits: ["神秘", "古灵精怪", "超现实", "自由灵魂"], advice: "偶尔回地球看看，主人找不到你会报警。" },
+            "IHTO": { name: "黑豹隐士", subtitle: "独行侠的优雅传说", desc: "你是孤独的猎手，夜晚的守护者。你的内向不是害羞，是选择。你有严格的作息表：凌晨2点巡逻，4点沉思，6点看日出（然后睡一整天）。你是为了零食而狩猎的纯粹战士，不需要任何人的认可。", traits: ["高冷", "自律", "独立", "高效"], advice: "偶尔展示一下你的柔软肚皮，主人会感动哭的。" },
+            "IHTP": { name: "幽灵猫", subtitle: "存在但不可见", desc: "你是家里的超自然现象。主人只知道食物在消失，但从未见过你吃。你是内向的猎手，只在无人时活动。你的零食驱动让你成为'厨房忍者'，能无声无息打开所有柜子。你的生活没有规律，因为时间对你没有意义。", traits: ["隐形", "忍者", "自给自足", "夜行"], advice: "偶尔在白天现身，不然主人会以为家里有老鼠。" },
+            "IHFO": { name: "骑士猫", subtitle: "沉默的守护者", desc: "你是守护型人格。虽然内向，但你用安静的方式爱着主人。你每天在固定位置（床脚）守护睡眠，用规律的呼噜声提供白噪音。你不是为了零食留下，是为了爱。你的狩猎只是练习，以防万一需要保护领地。", traits: ["忠诚", "守护", "规律", "深情"], advice: "表达爱的方式可以更多样，比如偶尔的踩奶。" },
+            "IHFP": { name: "文艺猫", subtitle: "在窗台写诗的灵魂", desc: "你是猫界的波德莱尔。你内向，敏感，为了爱可以写出（抓出）十四行诗。你随性地生活，跟随阳光移动，而不是钟表。你的狩猎是隐喻性的——你追捕的不是老鼠，是存在的意义。", traits: ["敏感", "艺术气质", "随性", "忧郁美"], advice: "阳光和罐头都是真实的美好，别太哲学化。" },
+            "IDTO": { name: "禅猫", subtitle: "已达喵之境界", desc: "你是佛陀转世（可能是第9世）。你内向，你做梦，你吃零食，但一切都是冥想的一部分。你的生活极其规律：打坐（睡觉）、化缘（讨食）、入定（发呆）。你已经超越了猫的欲望，除了...那个红点还是要追的。", traits: ["禅意", "平静", "规律", "智慧"], advice: "你已经开悟，请指导其他焦虑的猫。" },
+            "IDTP": { name: "量子猫", subtitle: "既存在又不存在", desc: "你是物理学的活教材。你永远处于'也许在玩也许在睡'的叠加态。你是内向的梦想家，可能盯着空白处看1小时，也可能突然消失。零食驱动但你从不去碗那里吃——你要的是'可能得到零食'的状态，而不是零食本身。", traits: ["神秘", "随机", "理论派", "不可预测"], advice: "坍缩一下现实，主人需要知道你是否饿了。" },
+            "IDFO": { name: "古墓猫", subtitle: "来自过去的贵族", desc: "你的灵魂是古埃及的猫神。你内向，高傲，为了爱而生存（但爱是稀缺资源）。你严格遵循古老的仪式：必须在特定的毯子上睡觉，必须用特定的姿势舔毛。你的梦想家特质让你记得前世的荣耀。", traits: ["高贵", "仪式感", "传统", "深情"], advice: "现代猫粮虽然包装丑，但营养很好，试试。" },
+            "IDFP": { name: "云养猫", subtitle: "只存在于想象中的完美生物", desc: "你是概念性的猫。你如此内向以至于有时忘记自己存在。你是梦想家，生活在乌托邦——那里有无限的罐头和永不关闭的阳光。你为了爱而生存，但这种爱是普世的爱，不是特定给某个主人的。你是猫界的INFJ。", traits: ["理想主义", "稀有", "超敏感", "灵魂系"], advice: "落地一下，真实的拥抱也很温暖。" },
+            "PURE": { name: "完美猫", subtitle: "平衡所有维度的神级存在", desc: "警告：这是隐藏款！你非常罕见，同时拥有外向和内向，现实和梦想，零食和爱，规律和随性的特质，并且完美平衡。你是猫界的完人（完猫），能适应任何情况，理解所有人，被所有人爱。", traits: ["全能", "稀有", "和谐", "完美"], advice: "你没有缺点，唯一的缺点是让其他猫感到压力。" }
+        };
+
+        function startQuiz() {
+            document.getElementById('welcome').style.display = 'none';
+            document.getElementById('quiz').style.display = 'block';
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const q = questions[currentQ];
+            document.getElementById('qNumber').textContent = `问题 ${currentQ + 1}/${questions.length}`;
+            document.getElementById('qText').textContent = q.q;
+            
+            const progress = ((currentQ + 1) / questions.length) * 100;
+            document.getElementById('progress').style.width = progress + '%';
+            
+            const optionsDiv = document.getElementById('options');
+            optionsDiv.innerHTML = '';
+            
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('div');
+                btn.className = 'option';
+                btn.textContent = opt.text;
+                btn.onclick = () => selectOption(idx);
+                optionsDiv.appendChild(btn);
+            });
+        }
+
+        function selectOption(idx) {
+            const scoresToAdd = questions[currentQ].options[idx].scores;
+            for (let key in scoresToAdd) {
+                if (scores[key] !== undefined) scores[key] += scoresToAdd[key];
+            }
+            
+            currentQ++;
+            
+            if (currentQ < questions.length) {
+                const quiz = document.getElementById('quiz');
+                quiz.style.opacity = '0';
+                setTimeout(() => { showQuestion(); quiz.style.opacity = '1'; }, 300);
+            } else {
+                showResult();
+            }
+        }
+
+        function calculateType() {
+            const ei = scores.E >= scores.I ? 'E' : 'I';
+            const hd = scores.H >= scores.D ? 'H' : 'D';
+            const ta = scores.T >= scores.A ? 'T' : 'A';
+            const op = scores.O >= scores.P ? 'O' : 'P';
+            
+            const typeCode = ei + hd + ta + op;
+            
+            const isBalanced = Math.abs(scores.E - scores.I) <= 2 && 
+                              Math.abs(scores.H - scores.D) <= 2 && 
+                              Math.abs(scores.T - scores.A) <= 2 && 
+                              Math.abs(scores.O - scores.P) <= 2;
+            
+            if (isBalanced && (scores.E + scores.I + scores.H + scores.D) > 20) {
+                return 'PURE';
+            }
+            
+            return typeCode;
+        }
+
+        function showResult() {
+            document.getElementById('quiz').style.display = 'none';
+            document.getElementById('result').style.display = 'block';
+            
+            const typeCode = calculateType();
+            const type = catTypes[typeCode] || catTypes['EHFP'];
+            
+            document.getElementById('svgContainer').innerHTML = svgIcons[typeCode] || svgIcons['EHFP'];
+            document.getElementById('typeBadge').textContent = typeCode;
+            document.getElementById('typeName').textContent = type.name;
+            document.getElementById('typeSubtitle').textContent = type.subtitle;
+            document.getElementById('typeDesc').textContent = type.desc;
+            document.getElementById('advice').textContent = type.advice;
+            
+            const traitsDiv = document.getElementById('traits');
+            traitsDiv.innerHTML = '';
+            type.traits.forEach(trait => {
+                const div = document.createElement('div');
+                div.className = 'trait';
+                div.innerHTML = `<strong>${trait}</strong>`;
+                traitsDiv.appendChild(div);
+            });
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function restart() {
+            currentQ = 0;
+            scores = { E: 0, I: 0, H: 0, D: 0, T: 0, A: 0, O: 0, P: 0 };
+            document.getElementById('result').style.display = 'none';
+            document.getElementById('welcome').style.display = 'block';
+        }
+
+        function copyResult() {
+            const typeCode = document.getElementById('typeBadge').textContent;
+            const name = document.getElementById('typeName').textContent;
+            const subtitle = document.getElementById('typeSubtitle').textContent;
+            
+            const text = `我在【喵星人BTI测试】中是【${typeCode} - ${name}】${subtitle}！快来测测你是什么猫：`;
+            
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            
+            alert('结果已复制到剪贴板！快去分享给朋友们吧～');
+        }
+
+        document.getElementById('quiz').style.transition = 'opacity 0.3s';
+    </script>
+</body>
+</html>
